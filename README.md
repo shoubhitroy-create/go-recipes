@@ -556,11 +556,15 @@ func TestFetchRetries(t *testing.T) {
 
 ### [⏫](#contents) Run all Fuzz tests
 
-The standard tool runs only a single fuzz test. Use the following to run all fuzz tests in a package.
+The standard tool runs only a single fuzz test. In Bash with GNU `xargs`, use the following to run all fuzz tests in a package. The `-run '^$'` flag skips ordinary tests and the seed corpora of other fuzz tests; the selected fuzz test still runs its own seed corpus.
 
 
 ```
-go test -list . | grep Fuzz | xargs -P 8 -I {} go test -fuzz {} -fuzztime 5s .
+(
+  set -o pipefail
+  go test -list '^Fuzz' . | awk '/^Fuzz[^[:space:]]*$/ { print }' |
+    xargs -r -P 8 -I {} go test -run '^$' -fuzz '^{}$' -fuzztime 5s .
+)
 ```
 
 
